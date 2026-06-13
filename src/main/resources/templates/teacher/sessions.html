@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Sessions - AttendX</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/app.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside th:replace="~{layouts/sidebar_fragments :: teacher-sidebar('sessions')}"></aside>
+
+        <!-- Main Content -->
+        <main class="main-content fade-in">
+            <header class="main-content-header">
+                <div class="main-content-title">
+                    <h2>My Attendance Sessions</h2>
+                    <p>Log of registered attendance roster sessions</p>
+                </div>
+                <a href="/teacher/attendance" class="btn-saas btn-saas-primary">
+                    <i class="fa-solid fa-plus"></i> New Session
+                </a>
+            </header>
+
+            <!-- Table Card -->
+            <div class="table-card">
+                <div class="table-header-bar bg-white">
+                    <h5 class="m-0 font-display fw-bold text-dark">Session History</h5>
+                    <input type="text" id="tableSearch" class="table-search-input" placeholder="Search sessions...">
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="custom-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Session Date</th>
+                                <th>Subject Code &amp; Name</th>
+                                <th>Total Students</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Late</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessionTableBody">
+                            <tr th:each="sess : ${sessions}">
+                                <td>
+                                    <i class="fa-regular fa-calendar-days text-muted me-1"></i> <span th:text="${sess.sessionDate}">2026-06-10</span>
+                                </td>
+                                <td class="fw-bold text-dark" th:text="${sess.subjectName}">Introduction to CS</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border px-2.5 py-1 fw-semibold" th:text="${sess.totalStudents}">0</span>
+                                </td>
+                                <td>
+                                    <span class="badge px-2.5 py-1 fw-bold" th:text="${sess.presentCount}" style="background-color: rgba(16, 185, 129, 0.1); color: #10b981;">0</span>
+                                </td>
+                                <td>
+                                    <span class="badge px-2.5 py-1 fw-bold" th:text="${sess.absentCount}" style="background-color: rgba(244, 63, 94, 0.1); color: #f43f5e;">0</span>
+                                </td>
+                                <td>
+                                    <span class="badge px-2.5 py-1 fw-bold" th:text="${sess.lateCount}" style="background-color: rgba(251, 191, 36, 0.1); color: #fbbf24;">0</span>
+                                </td>
+                                <td th:text="${#strings.isEmpty(sess.remarks) ? 'No remarks logged' : sess.remarks}" style="font-size: 13px;">Lab session</td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <a th:href="@{/teacher/sessions/{id}/records(id=${sess.id})}" class="btn btn-sm btn-saas-secondary py-1 px-2" style="font-size: 12px;">
+                                            <i class="fa-solid fa-eye text-primary"></i> View Records
+                                        </a>
+                                        <a th:href="@{/teacher/attendance/mark(subjectId=${sess.subjectId}, sessionDate=${sess.sessionDate})}" class="btn btn-sm btn-saas-secondary py-1 px-2" style="font-size: 12px;">
+                                            <i class="fa-solid fa-pen text-warning"></i> Edit Attendance
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(sessions)}" id="noSessionsRow">
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-folder-open fa-2x mb-3 d-block text-black-50"></i>
+                                    No attendance sessions logged yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Client-side quick search filter
+        document.getElementById('tableSearch').addEventListener('keyup', function() {
+            const query = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#sessionTableBody tr:not(#noSessionsRow)');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

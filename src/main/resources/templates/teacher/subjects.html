@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Subjects - AttendX</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/app.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside th:replace="~{layouts/sidebar_fragments :: teacher-sidebar('subjects')}"></aside>
+
+        <!-- Main Content -->
+        <main class="main-content fade-in">
+            <header class="main-content-header">
+                <div class="main-content-title">
+                    <h2>My Assigned Subjects</h2>
+                    <p>Course curriculums officially assigned to your instruction portfolio</p>
+                </div>
+                <a href="/teacher/attendance" class="btn-saas btn-saas-primary">
+                    <i class="fa-solid fa-clipboard-user"></i> Mark Attendance
+                </a>
+            </header>
+
+            <div class="row">
+                <div class="col-md-6 col-lg-4 mb-4" th:each="subject : ${subjects}">
+                    <div class="premium-card p-4 bg-white h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="badge bg-violet-light border border-violet-200 text-purple px-2.5 py-1 fw-bold font-display" th:text="${subject.code}">Code</span>
+                                <span class="status-badge status-badge-present" th:text="${subject.credits + ' Credits'}">Credits</span>
+                            </div>
+                            <h4 class="font-display fw-bold text-dark mb-2" th:text="${subject.name}">Subject Name</h4>
+                            <p class="text-muted" style="font-size: 14px;" th:text="${subject.description}">Description</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-top d-flex gap-2">
+                            <a th:href="@{/teacher/attendance/mark(subjectId=${subject.id}, sessionDate=${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')})}" class="btn-saas btn-saas-primary w-100 py-2" style="font-size: 13px;">
+                                <i class="fa-solid fa-calendar-plus"></i> Class Today
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-12 text-center py-5 text-muted" th:if="${#lists.isEmpty(subjects)}">
+                    <i class="fa-solid fa-box-open fa-3x mb-3 text-black-50"></i>
+                    <p class="m-0">No subjects assigned to your instruction portfolio.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

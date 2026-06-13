@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subject Details - AttendX</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/app.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside th:replace="~{layouts/sidebar_fragments :: admin-sidebar('subjects')}"></aside>
+
+        <!-- Main Content -->
+        <main class="main-content fade-in">
+            <header class="main-content-header">
+                <div class="main-content-title">
+                    <h2 th:text="${subject.id == null ? 'Create New Subject' : 'Edit Subject'}">Subject Form</h2>
+                    <p>Enter the subject details and assign teachers below</p>
+                </div>
+                <a href="/admin/subjects" class="btn-saas btn-saas-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Back to List
+                </a>
+            </header>
+
+            <div class="premium-form-container">
+                <div class="premium-card p-4 bg-white">
+                    <div th:if="${errorMessage}" class="auth-alert mb-4" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span th:text="${errorMessage}">Error occurred</span>
+                    </div>
+
+                    <form th:action="@{/admin/subjects/save}" th:object="${subject}" method="POST">
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="mb-3">
+                            <label for="code" class="form-group-label">Subject Code</label>
+                            <input type="text" class="form-saas-input" id="code" th:field="*{code}" th:readonly="${subject.id != null}" placeholder="e.g. CS-101" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-group-label">Subject Name</label>
+                            <input type="text" class="form-saas-input" id="name" th:field="*{name}" placeholder="e.g. Introduction to Programming" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="credits" class="form-group-label">Credits</label>
+                            <input type="number" class="form-saas-input" id="credits" th:field="*{credits}" required min="1" placeholder="e.g. 4">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-group-label">Description</label>
+                            <textarea class="form-saas-input" id="description" th:field="*{description}" rows="3" placeholder="Enter course syllabus overview..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-group-label">Assign Teachers</label>
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="form-check mb-2" th:each="teacher : ${teachers}">
+                                    <input class="form-check-input" type="checkbox" th:value="${teacher.id}" th:field="*{teacherIds}" th:id="${'teach-' + teacher.id}">
+                                    <label class="form-check-label text-dark fw-medium" th:for="${'teach-' + teacher.id}" th:text="${teacher.fullName}">Teacher Name</label>
+                                </div>
+                                <div th:if="${#lists.isEmpty(teachers)}" class="text-muted small">
+                                    <i class="fa-solid fa-triangle-exclamation text-warning"></i> No teachers available. Create a teacher first.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a href="/admin/subjects" class="btn-saas btn-saas-secondary">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn-saas btn-saas-primary px-4">
+                                <i class="fa-solid fa-save"></i> <span th:text="${subject.id == null ? 'Create Subject' : 'Save Changes'}">Submit</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

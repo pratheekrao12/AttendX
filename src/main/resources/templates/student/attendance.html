@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Attendance - AttendX</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/css/app.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside th:replace="~{layouts/sidebar_fragments :: student-sidebar('attendance')}"></aside>
+
+        <!-- Main Content -->
+        <main class="main-content fade-in">
+            <header class="main-content-header">
+                <div class="main-content-title">
+                    <h2>My Attendance Summary</h2>
+                    <p>Analyze subject-wise statistics and check-in history logs</p>
+                </div>
+            </header>
+
+            <!-- Subject-wise percentages -->
+            <div class="row mb-5">
+                <div class="col-md-6 col-lg-4 mb-4" th:each="percentage : ${percentages}">
+                    <div class="premium-card p-4 bg-white border-top border-5" 
+                         th:classappend="${percentage.attendancePercentage < 65.0 ? 'border-danger' : 
+                                          percentage.attendancePercentage < 75.0 ? 'border-warning' : 
+                                          percentage.attendancePercentage < 85.0 ? 'border-primary' : 
+                                          'border-success'}">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="font-display fw-bold text-dark m-0" th:text="${percentage.subjectName}">Subject Name</h5>
+                            <span class="status-badge" 
+                                  th:classappend="${percentage.attendancePercentage >= 85.0 ? 'status-badge-present' : 
+                                                   percentage.attendancePercentage >= 75.0 ? 'status-badge-excused' : 
+                                                   percentage.attendancePercentage >= 65.0 ? 'status-badge-late' : 
+                                                   'status-badge-absent'}" 
+                                  th:text="${percentage.attendancePercentage >= 85.0 ? 'Excellent' : 
+                                            percentage.attendancePercentage >= 75.0 ? 'Safe' : 
+                                            percentage.attendancePercentage >= 65.0 ? 'Warning' : 
+                                            'Critical'}">Safe</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-baseline mb-2">
+                            <span class="fs-3 fw-bold text-dark font-display" th:text="${percentage.formattedPercentage}">85.0%</span>
+                            <span class="text-muted small">
+                                Attended: <strong class="text-dark" th:text="${percentage.presentCount}">5</strong> / <span th:text="${percentage.totalCount}">6</span>
+                            </span>
+                        </div>
+                        <div class="progress mb-2 rounded-pill" style="height: 8px;">
+                            <div class="progress-bar rounded-pill" role="progressbar" 
+                                 th:style="'width: ' + ${percentage.attendancePercentage} + '%'" 
+                                 th:classappend="${percentage.attendancePercentage < 65.0 ? 'bg-danger' : 
+                                                  percentage.attendancePercentage < 75.0 ? 'bg-warning' : 
+                                                  percentage.attendancePercentage < 85.0 ? 'bg-primary' : 
+                                                  'bg-success'}"
+                                 th:aria-valuenow="${percentage.attendancePercentage}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 text-center py-4 text-muted" th:if="${#lists.isEmpty(percentages)}">
+                    <i class="fa-solid fa-box-open fa-2x mb-2 d-block"></i> No attendance statistics available.
+                </div>
+            </div>
+
+            <!-- Detailed Logs Table -->
+            <header class="main-content-header border-top pt-4">
+                <div class="main-content-title">
+                    <h3>Check-in History Logs</h3>
+                    <p>Timeline log of attendance events registered by instructors</p>
+                </div>
+            </header>
+
+            <div class="table-card mt-3">
+                <div class="table-header-bar bg-white">
+                    <h5 class="m-0 font-display fw-bold text-dark">Roster Logs</h5>
+                    <input type="text" id="tableSearch" class="table-search-input" placeholder="Search logs...">
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="custom-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Subject Code &amp; Name</th>
+                                <th>Registered By</th>
+                                <th>Attendance Status</th>
+                                <th>Roster Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr th:each="record : ${records}">
+                                <td>
+                                    <i class="fa-regular fa-clock text-muted me-1"></i>
+                                    <span th:text="${#temporals.format(record.markedAt, 'yyyy-MM-dd HH:mm')}">2026-06-10 10:00</span>
+                                </td>
+                                <td class="fw-semibold text-dark" th:text="${record.subjectName}">Introduction to CS</td>
+                                <td>Faculty Member</td>
+                                <td>
+                                    <span class="status-badge" 
+                                          th:classappend="${record.status.toString() == 'PRESENT' ? 'status-badge-present' : 
+                                                           record.status.toString() == 'ABSENT' ? 'status-badge-absent' : 
+                                                           record.status.toString() == 'LATE' ? 'status-badge-late' : 
+                                                           'status-badge-excused'}" 
+                                          th:text="${record.status}">PRESENT</span>
+                                </td>
+                                <td th:text="${#strings.isEmpty(record.notes) ? '-' : record.notes}">Medical Leave</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(records)}" id="noLogsRow">
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="fa-solid fa-folder-open fa-2x mb-3 d-block text-black-50"></i>
+                                    No attendance records found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Client-side quick search filter
+        document.getElementById('tableSearch').addEventListener('keyup', function() {
+            const query = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#logsTableBody tr:not(#noLogsRow)');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+    <!-- Admin Sidebar Fragment -->
+    <aside th:fragment="admin-sidebar(activePage)" class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-calendar-check"></i>
+            <h1>AttendX</h1>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                <a href="/admin/dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'students' ? 'active' : ''}">
+                <a href="/admin/students">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span>Students</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'teachers' ? 'active' : ''}">
+                <a href="/admin/teachers">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>Teachers</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'subjects' ? 'active' : ''}">
+                <a href="/admin/subjects">
+                    <i class="fa-solid fa-book"></i>
+                    <span>Subjects</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'enroll' ? 'active' : ''}">
+                <a href="/admin/subjects/enroll">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Enroll Students</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'shortage' ? 'active' : ''}">
+                <a href="/admin/shortage-report">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Attendance Shortage</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'history' ? 'active' : ''}">
+                <a href="/admin/attendance-history">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Attendance History</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    <span th:text="${username != null ? #strings.substring(username, 0, 1).toUpperCase() : 'A'}">A</span>
+                </div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name" th:text="${username != null ? username : 'Admin'}">Admin</span>
+                    <span class="sidebar-user-role">Administrator</span>
+                </div>
+            </div>
+            <a href="/logout" class="sidebar-logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Teacher Sidebar Fragment -->
+    <aside th:fragment="teacher-sidebar(activePage)" class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-calendar-check"></i>
+            <h1>AttendX</h1>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                <a href="/teacher/dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'subjects' ? 'active' : ''}">
+                <a href="/teacher/subjects">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Assigned Subjects</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'sessions' ? 'active' : ''}">
+                <a href="/teacher/sessions">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Session History</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    <span th:text="${username != null ? #strings.substring(username, 0, 1).toUpperCase() : 'T'}">T</span>
+                </div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name" th:text="${username != null ? username : 'Teacher'}">Teacher</span>
+                    <span class="sidebar-user-role">Faculty Profile</span>
+                </div>
+            </div>
+            <a href="/logout" class="sidebar-logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Student Sidebar Fragment -->
+    <aside th:fragment="student-sidebar(activePage)" class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-calendar-check"></i>
+            <h1>AttendX</h1>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                <a href="/student/dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'attendance' ? 'active' : ''}">
+                <a href="/student/attendance">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                    <span>My Attendance</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'subjects' ? 'active' : ''}">
+                <a href="/student/subjects">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>My Subjects</span>
+                </a>
+            </li>
+            <li class="sidebar-menu-item" th:classappend="${activePage == 'timetable' ? 'active' : ''}">
+                <a href="/student/timetable">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>My Timetable</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="sidebar-user-avatar">
+                    <span th:text="${username != null ? #strings.substring(username, 0, 1).toUpperCase() : 'S'}">S</span>
+                </div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name" th:text="${username != null ? username : 'Student'}">Student</span>
+                    <span class="sidebar-user-role">Student Profile</span>
+                </div>
+            </div>
+            <a href="/logout" class="sidebar-logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+</body>
+</html>
